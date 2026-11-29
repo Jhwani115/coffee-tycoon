@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>커피 타이쿤 시험판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fbf4e4;--paper:#fffaf0;--wall1:#f8e7b4;--wall2:#fbefcd;--line:#6b4a3a;--dark:#5a3f33;--dark2:#3f2b22;
+  --wood:#d39a68;--wood2:#b97e4e;--green:#b8d48c;--green2:#8fb664;--pink:#f4a7a0;--sky:#cfe6f5;--ok:#6cbf5a;--bad:#e26d5c;--gold:#f6c453;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#e9dcc6;color:var(--dark2);font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overscroll-behavior:none}
+.app{max-width:440px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--cream);position:relative;overflow:hidden}
+/* prototype switch */
+.proto{display:flex;gap:4px;padding:6px 8px;background:#efe2c9;font-size:13px;align-items:center}
+.proto span{color:#8a6a55;margin-right:2px}
+.proto button{flex:1;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:5px 0;font:inherit;color:var(--dark)}
+.proto button.on{background:var(--gold)}
+/* HUD */
+.hud{display:flex;gap:5px;padding:6px 8px;position:absolute;top:44px;left:0;right:0;z-index:3}
+.pill{background:var(--dark);color:#fff3dc;border:2px solid var(--dark2);border-radius:16px;padding:3px 9px 3px 4px;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.pill i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-size:13px}
+.pill.money i{background:#9ed37c}
+/* counter scene */
+.scene{height:212px;position:relative;flex:none;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.bubble{position:absolute;left:46%;right:10px;top:62px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:9px 12px;font-size:17px;line-height:1.3;z-index:2;box-shadow:0 3px 0 rgba(107,74,58,.25)}
+.bubble::after{content:"";position:absolute;left:-14px;top:22px;border:8px solid transparent;border-right:10px solid var(--line)}
+.bubble .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;color:#fff;margin-right:4px;vertical-align:2px}
+.tag.ice{background:#5aa7de}.tag.hot{background:#e2735f}
+.bubble small{display:block;font-size:12px;color:#9a7a64;margin-top:2px}
+/* workbench */
+.bench{flex:1;position:relative;background:linear-gradient(#f4ead6 0 70%,#efe2c9 70%);border-top:4px solid var(--wood2);min-height:0}
+.stations{position:absolute;inset:0 0 auto 0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.stations::-webkit-scrollbar{display:none}
+.station{flex:0 0 100%;scroll-snap-align:start;position:relative;padding:10px 12px 0}
+.st-title{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:1px 12px;font-size:13px;color:var(--dark);z-index:1}
+.arrow{position:absolute;top:38%;width:26px;height:56px;background:var(--paper);border:3px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--line);z-index:2}
+.arrow.l{left:-3px;border-radius:0 14px 14px 0}.arrow.r{right:-3px;border-radius:14px 0 0 14px}
+.dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.dots b{width:8px;height:8px;border-radius:50%;background:#d9c6a6}.dots b.on{background:var(--line)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 10px;height:100%;padding:34px 18px 22px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none;position:relative;transition:transform .08s}
+.tool:active{transform:scale(.95)}
+.tool .lbl{font-size:12px;background:var(--paper);border:2px solid var(--line);border-radius:9px;padding:0 6px;color:var(--dark)}
+.tool .badge{position:absolute;top:-4px;right:-4px;background:var(--gold);border:2px solid var(--line);border-radius:10px;font-size:12px;padding:0 5px;display:none}
+/* tray */
+.tray{flex:none;height:206px;background:#e7d3b3;border-top:4px solid var(--wood2);position:relative;display:flex;align-items:flex-end;padding:8px 10px 12px;gap:10px}
+.slot{width:142px;height:186px;border:3px dashed #c4a582;border-radius:18px;display:grid;place-items:end center;padding-bottom:4px;position:relative;flex:none}
+.slot.hi{border-color:var(--gold);background:rgba(246,196,83,.18)}
+.slot .empty{position:absolute;inset:0;display:grid;place-items:center;color:#b0916f;font-size:13px;text-align:center}
+.side{flex:1;display:flex;flex-direction:column;gap:7px;height:100%;min-width:0}
+.steps{flex:1;background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:6px 8px;font-size:13px;overflow:auto;line-height:1.55}
+.steps .n{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--wood);color:#fff;font-size:11px;text-align:center;line-height:17px;margin-right:4px}
+.btns{display:flex;gap:6px}
+.btn{flex:1;border:3px solid var(--line);border-radius:14px;padding:8px 0;font:inherit;font-size:15px;color:var(--dark2);background:var(--paper);box-shadow:0 3px 0 var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.serve{background:var(--green)}
+.phone{position:absolute;left:10px;top:-58px;width:44px;height:52px;z-index:2}
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(63,43,34,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.card{background:var(--paper);border:4px solid var(--line);border-radius:22px;width:100%;max-height:92%;overflow:auto;padding:16px;position:relative;box-shadow:0 6px 0 rgba(63,43,34,.35)}
+.card h2{margin:0 0 4px;font-weight:normal;color:#b0623a;font-size:24px}
+.card .x{position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);background:var(--pink);font:inherit;font-size:16px;color:#fff}
+.ing{display:flex;justify-content:space-between;align-items:center;background:#f3e6cf;border-radius:12px;padding:6px 10px;margin:5px 0;font-size:15px}
+.ing em{font-style:normal;background:#e98a6b;color:#fff;border-radius:10px;padding:1px 9px;font-size:13px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.opts .btn{padding:12px 0}
+.res-line{font-size:15px;padding:4px 0;border-bottom:1px dashed #e0cfb3}
+.ok{color:#3f9a3a}.ng{color:#c9503f}
+/* gauge */
+.gauge{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:8px 16px;font-size:22px;z-index:15;display:none;text-align:center;box-shadow:0 4px 0 rgba(63,43,34,.3)}
+.gauge small{display:block;font-size:12px;color:#9a7a64}
+.ghost{position:absolute;pointer-events:none;z-index:30;transform:translate(-50%,-60%) scale(1.1);opacity:.92}
+.toast{position:absolute;left:50%;top:230px;transform:translateX(-50%);background:var(--dark);color:#fff3dc;padding:6px 14px;border-radius:14px;font-size:14px;z-index:25;display:none;white-space:nowrap}
+.help{font-size:13px;color:#8a6a55;line-height:1.5}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cust{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="proto"><span>조작</span>
+    <button data-mode="A" class="on">A 버튼 탭</button>
+    <button data-mode="B">B 드래그</button>
+    <button data-mode="C">C 탭+게이지</button>
+  </div>
+  <div class="hud">
+    <div class="pill"><i>🧑‍🍳</i>Lv.1 알바생</div>
+    <div class="pill"><i>☀️</i>1일째 8:00</div>
+    <div class="pill"><i>😊</i><span id="sat">100%</span></div>
+    <div class="pill money"><i>💵</i><span id="money">0</span></div>
+  </div>
+
+  <!-- counter scene -->
+  <div class="scene">
+    <svg viewBox="0 0 440 212" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="stripe" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#f8e7b4"/><rect x="14" width="14" height="10" fill="#fbefcd"/></pattern>
+      </defs>
+      <rect width="440" height="212" fill="url(#stripe)"/>
+      <!-- window -->
+      <rect x="250" y="70" width="170" height="96" rx="10" fill="#d8ecf3" stroke="#6b4a3a" stroke-width="4"/>
+      <line x1="335" y1="70" x2="335" y2="166" stroke="#6b4a3a" stroke-width="4"/>
+      <path d="M262 150 q20 -30 40 0 M350 150 q25 -40 50 0" fill="#bfe0a8" stroke="#6b4a3a" stroke-width="3"/>
+      <!-- shelf + plant -->
+      <rect x="18" y="74" width="80" height="8" rx="3" fill="#c98f5e" stroke="#6b4a3a" stroke-width="3"/>
+      <path d="M40 74 q-4 -22 10 -30 q2 16 -2 30z M52 74 q8 -26 22 -22 q-8 14 -14 22z" fill="#9cc97a" stroke="#6b4a3a" stroke-width="2.5"/>
+      <rect x="36" y="58" width="26" height="18" rx="4" fill="#f4a7a0" stroke="#6b4a3a" stroke-width="3"/>
+      <!-- customer -->
+      <g class="cust" id="customer">
+        <path d="M70 212 q8 -62 60 -62 q52 0 60 62z" fill="#8fc2e6" stroke="#6b4a3a" stroke-width="4"/>
+        <path d="M108 160 h44 v52 h-44z" fill="#fffaf0" stroke="#6b4a3a" stroke-width="3"/>
+        <circle cx="130" cy="114" r="38" fill="#ffd9bf" stroke="#6b4a3a" stroke-width="4"/>
+        <path d="M90 116 q-6 -58 42 -58 q46 0 42 52 q-12 -24 -40 -28 q-16 20 -44 34z" fill="#f08f8a" stroke="#6b4a3a" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="117" cy="120" r="4" fill="#3f2b22" id="eyeL"/><circle cx="145" cy="120" r="4" fill="#3f2b22" id="eyeR"/>
+        <ellipse cx="108" cy="132" rx="7" ry="4" fill="#f7a9a0" opacity=".7"/><ellipse cx="154" cy="132" rx="7" ry="4" fill="#f7a9a0" opacity=".7"/>
+        <path id="mouth" d="M123 136 q8 7 16 0" fill="none" stroke="#3f2b22" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- counter -->
+      <rect x="0" y="182" width="440" height="30" fill="#d39a68" stroke="#6b4a3a" stroke-width="4"/>
+      <rect x="0" y="176" width="440" height="10" fill="#e8b98c" stroke="#6b4a3a" stroke-width="3"/>
+      <!-- POS -->
+      <rect x="16" y="140" width="46" height="34" rx="5" fill="#9aa3ad" stroke="#6b4a3a" stroke-width="3"/><rect x="21" y="145" width="36" height="24" rx="3" fill="#cfe6f5"/>
+      <rect x="32" y="172" width="14" height="6" fill="#9aa3ad" stroke="#6b4a3a" stroke-width="2"/>
+      <!-- tip jar -->
+      <g id="jar"><path d="M384 146 h34 v6 q6 4 6 14 v8 q0 6 -6 6 h-34 q-6 0 -6 -6 v-8 q0 -10 6 -14z" fill="#e6f3f8" fill-opacity=".85" stroke="#6b4a3a" stroke-width="3"/>
+      <text x="401" y="171" text-anchor="middle" font-size="11" fill="#6b4a3a" font-family="Jua">TIP</text>
+      <g id="coins"></g></g>
+    </svg>
+    <div class="bubble" id="bubble"></div>
+  </div>
+
+  <!-- workbench -->
+  <div class="bench">
+    <div class="stations" id="stations"></div>
+    <div class="arrow l" id="prev">◀</div><div class="arrow r" id="next">▶</div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <!-- tray -->
+  <div class="tray">
+    <svg class="phone" id="phone" viewBox="0 0 44 52"><rect x="4" y="2" width="36" height="48" rx="7" fill="#fffaf0" stroke="#6b4a3a" stroke-width="3"/><rect x="9" y="8" width="26" height="30" rx="3" fill="#f8e7b4"/><path d="M14 16h16M14 22h16M14 28h10" stroke="#c98f5e" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="44" r="2.5" fill="#6b4a3a"/></svg>
+    <div class="slot" id="slot"><div class="empty" id="slotEmpty">컵을 골라<br>여기서 만들어요</div><div id="cupView"></div></div>
+    <div class="side">
+      <div class="steps" id="steps"></div>
+      <div class="btns"><button class="btn" id="trash">🗑 버리기</button><button class="btn serve" id="serve">🔔 서빙</button></div>
+    </div>
+  </div>
+
+  <div class="gauge" id="gauge"></div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="card" id="card"></div></div>
+</div>
+
+<script>
+/* ================= data ================= */
+const ORDER={name:'바닐라라떼',temp:'ICE',
+  desc:'아이스컵에 우유 200ml, 바닐라시럽 3펌프를 넣고 얼음을 채운 뒤 에스프레소 2샷을 올려요.',
+  steps:[{id:'icecup'},{id:'milk',amt:200},{id:'vanilla',amt:3},{id:'ice'},{id:'shot',amt:2}]};
+
+const L='#6b4a3a';
+const ING={
+  icecup:{name:'아이스컵',kind:'cup',sub:'20oz'},
+  hotcup:{name:'핫컵',kind:'cup',sub:'16oz'},
+  ice:{name:'얼음',kind:'once'},
+  shot:{name:'에스프레소',kind:'count',unit:'shot',color:'#6a3a1e',ml:30},
+  milk:{name:'우유',kind:'ml',unit:'ml',color:'#fffdf6',opts:[100,150,175,200,250,300]},
+  water:{name:'물',kind:'ml',unit:'ml',color:'#d6ecf7',opts:[100,125,150,200,250,300]},
+  vanilla:{name:'바닐라시럽',kind:'count',unit:'P',color:'#f3dc9a',ml:10,bottle:'#f6e3a2',cap:'#f2f0e6'},
+  sugar:{name:'설탕시럽',kind:'count',unit:'P',color:'#fbf3dd',ml:10,bottle:'#fbf6e8',cap:'#cfe6f5'},
+  caramel:{name:'카라멜시럽',kind:'count',unit:'P',color:'#c98543',ml:10,bottle:'#d99a5b',cap:'#f4a7a0'},
+};
+
+/* ================= art (inline SVG) ================= */
+const S=(w,h,inner)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+const ART={
+  icecup:()=>S(64,86,`<path d="M10 14 h44 l-5 66 h-34z" fill="#eaf5fb" fill-opacity=".75" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M13 22 h38 M14 30 h36" stroke="${L}" stroke-width="2" opacity=".35"/><path d="M8 8 h48 l-2 7 h-44z" fill="#eaf5fb" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M18 24 l3 50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+  hotcup:()=>S(64,86,`<path d="M12 16 h40 l-5 64 h-30z" fill="#fffaf0" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M15 38 h34 l-1.5 20 h-31z" fill="#d39a68" stroke="${L}" stroke-width="3"/><rect x="8" y="8" width="48" height="9" rx="4" fill="#9aa3ad" stroke="${L}" stroke-width="3"/>`),
+  ice:()=>S(98,80,`<rect x="4" y="22" width="90" height="54" rx="8" fill="#c7ccd3" stroke="${L}" stroke-width="3"/><rect x="10" y="28" width="78" height="42" rx="5" fill="#e3f1f8" stroke="${L}" stroke-width="2"/>${[[16,40],[30,34],[44,42],[58,35],[70,44],[24,52],[40,56],[56,54],[72,58]].map(([x,y])=>`<rect x="${x}" y="${y}" width="12" height="11" rx="3" fill="#fff" stroke="#8fbcd6" stroke-width="2"/>`).join('')}<path d="M66 8 l20 24 q4 6 -4 10 l-14 4 q-8 0 -8 -8 l2 -14z" fill="#d9dde2" stroke="${L}" stroke-width="3"/>`),
+  shot:()=>S(150,120,`<rect x="6" y="6" width="138" height="24" rx="6" fill="#c7ccd3" stroke="${L}" stroke-width="3"/>${[30,56,82,108].map(x=>`<rect x="${x}" y="11" width="14" height="14" rx="3" fill="#fff" stroke="${L}" stroke-width="2"/>`).join('')}<rect x="10" y="30" width="130" height="58" rx="10" fill="#b8d48c" stroke="${L}" stroke-width="3"/><circle cx="48" cy="50" r="9" fill="#fffaf0" stroke="${L}" stroke-width="3"/><circle cx="75" cy="50" r="11" fill="#fffaf0" stroke="${L}" stroke-width="3"/><path d="M75 50 l5 -5" stroke="${L}" stroke-width="2.5"/><circle cx="102" cy="50" r="9" fill="#fffaf0" stroke="${L}" stroke-width="3"/><path d="M40 70 h22 l-3 10 h-16z M88 70 h22 l-3 10 h-16z" fill="#c98f5e" stroke="${L}" stroke-width="3"/><rect x="14" y="88" width="122" height="26" rx="6" fill="#9aa3ad" stroke="${L}" stroke-width="3"/><path d="M44 92 h14 l-2 18 h-10z" fill="#eaf5fb" stroke="${L}" stroke-width="2.5"/><rect x="46" y="100" width="10" height="9" fill="#6a3a1e"/>`),
+  milk:()=>S(58,86,`<path d="M10 26 l8 -14 h22 l8 14 v54 h-38z" fill="#fff" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M18 12 h22 v-6 h-22z" fill="#8fc2e6" stroke="${L}" stroke-width="3"/><rect x="10" y="40" width="38" height="24" fill="#8fc2e6" stroke="${L}" stroke-width="3"/><text x="29" y="57" text-anchor="middle" font-size="12" fill="#fff" font-family="Jua">우유</text>`),
+  water:()=>S(58,86,`<path d="M12 22 h30 l4 58 h-38z" fill="#d6ecf7" fill-opacity=".8" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M42 30 q12 4 8 24 q-2 8 -6 10" fill="none" stroke="${L}" stroke-width="3"/><path d="M12 22 l-6 -6 h34 l2 6" fill="#e9f4fa" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><text x="27" y="60" text-anchor="middle" font-size="12" fill="#4b7f9d" font-family="Jua">물</text>`),
+  pump:(k)=>{const i=ING[k];return S(50,104,`<path d="M24 6 h14 v6 h-8 v12" fill="none" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="22" width="12" height="14" rx="2" fill="${i.cap}" stroke="${L}" stroke-width="3"/><path d="M12 42 q0 -6 8 -6 h10 q8 0 8 6 v54 q0 4 -4 4 h-18 q-4 0 -4 -4z" fill="${i.bottle}" stroke="${L}" stroke-width="3"/><rect x="15" y="56" width="20" height="24" rx="3" fill="#fffaf0" stroke="${L}" stroke-width="2"/><circle cx="25" cy="68" r="5" fill="${i.color}" stroke="${L}" stroke-width="2"/>`)},
+};
+ING.vanilla.art=()=>ART.pump('vanilla');ING.sugar.art=()=>ART.pump('sugar');ING.caramel.art=()=>ART.pump('caramel');
+['icecup','hotcup','ice','shot','milk','water'].forEach(k=>ING[k].art=ART[k]);
+
+const STATIONS=[
+  {title:'컵 · 얼음',tools:['icecup','hotcup','ice']},
+  {title:'에스프레소',tools:['shot']},
+  {title:'우유 · 물',tools:['milk','water']},
+  {title:'시럽',tools:['vanilla','sugar','caramel']},
+];
+
+/* ================= cup rendering ================= */
+const CAP={icecup:590,hotcup:470};
+function cupSVG(steps,preview){
+  if(!steps.length) return '';
+  const type=steps[0].id, W=124,H=172, top=14, bot=H-6;
+  const xl=y=>12+(y-top)/(bot-top)*10, xr=y=>W-12-(y-top)/(bot-top)*10;
+  const all=steps.slice(1).concat(preview?[preview]:[]);
+  let y=bot, layers='';
+  const hasIce=all.some(s=>s.id==='ice');
+  all.forEach(s=>{const i=ING[s.id];if(!i.color)return;
+    const ml=i.kind==='ml'?s.amt:s.amt*i.ml; const h=Math.max(3,ml/CAP[type]*(bot-top)*(hasIce?1.25:1));
+    const y2=Math.max(top+2,y-h);
+    layers+=`<path d="M${xl(y2)} ${y2} H${xr(y2)} L${xr(y)} ${y} H${xl(y)}z" fill="${i.color}"/>`;y=y2;});
+  let ice='';
+  if(hasIce){const pts=[];for(let r=0;r<6;r++)for(let c=0;c<3;c++)pts.push([26+c*28+(r%2?12:0),top+12+r*24]);
+    ice=pts.filter(p=>p[0]<W-26).map(([x,yy])=>`<rect x="${x}" y="${yy}" width="20" height="18" rx="5" fill="#fff" fill-opacity=".55" stroke="#9cc6de" stroke-width="2"/>`).join('');}
+  const marks=[100,200,300,400].map(ml=>{const yy=bot-ml/CAP[type]*(bot-top);return `<path d="M${xr(yy)-12} ${yy} H${xr(yy)-2}" stroke="${L}" stroke-width="2" opacity=".45"/><text x="${xr(yy)-14}" y="${yy+4}" font-size="9" text-anchor="end" fill="${L}" opacity=".55" font-family="Jua">${ml}</text>`}).join('');
+  const body=`M12 ${top} H${W-12} L${W-22} ${bot} H22z`;
+  if(type==='hotcup'){
+    const fill=all.length?`<ellipse cx="${W/2}" cy="${top+6}" rx="${W/2-16}" ry="6" fill="${(ING[all[all.length-1].id].color)||'#fff'}"/>`:'';
+    return S(W,H,`<path d="${body}" fill="#fffaf0" stroke="${L}" stroke-width="4" stroke-linejoin="round"/>${fill}<path d="M15 ${top+56} H${W-15} L${W-18} ${top+100} H18z" fill="#d39a68" stroke="${L}" stroke-width="3"/><rect x="6" y="${top-8}" width="${W-12}" height="12" rx="5" fill="#9aa3ad" stroke="${L}" stroke-width="3" opacity="${all.length?1:.0}"/>`);
+  }
+  return S(W,H,`<clipPath id="cc"><path d="${body}"/></clipPath><path d="${body}" fill="#eaf5fb" fill-opacity=".55"/><g clip-path="url(#cc)">${layers}${ice}</g>${marks}<path d="${body}" fill="none" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M24 ${top+10} l6 ${bot-top-24}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`);
+}
+
+/* ================= state ================= */
+let mode='A',steps=[],money=0,sat=100,served=false;
+const $=id=>document.getElementById(id);
+const fmt=s=>{const i=ING[s.id];return i.name+(s.amt!=null?' '+s.amt+(i.unit==='P'?'P':i.unit==='shot'?'shot':'ml'):'')};
+
+function add(id,amt){
+  if(served) return;
+  const i=ING[id];
+  if(i.kind==='cup'){ if(steps.length) return toast('이미 컵이 있어요. 버리고 다시 골라요'); steps.push({id}); }
+  else{
+    if(!steps.length) return toast('먼저 컵을 골라요');
+    const last=steps[steps.length-1];
+    if(i.kind==='once'){ if(last.id===id) return; steps.push({id}); }
+    else if(last.id===id) last.amt+=amt; else steps.push({id,amt});
+  }
+  render();
+}
+function render(preview){
+  $('cupView').innerHTML=cupSVG(steps,preview);
+  $('slotEmpty').style.display=steps.length?'none':'grid';
+  $('steps').innerHTML=steps.length?steps.map((s,k)=>`<div><span class="n">${k+1}</span>${fmt(s)}</div>`).join(''):'<span style="color:#a88c74">넣은 재료가 여기 순서대로 나와요</span>';
+  $('steps').scrollTop=9999;
+  document.querySelectorAll('.tool').forEach(t=>{const id=t.dataset.id,b=t.querySelector('.badge');
+    const tot=steps.filter(s=>s.id===id).reduce((a,s)=>a+(s.amt||1),0);
+    b.style.display=tot&&ING[id].kind!=='cup'?'block':'none';b.textContent=ING[id].kind==='once'?'✓':tot});
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1400)}
+
+/* ================= stations UI ================= */
+const st=$('stations');
+STATIONS.forEach((s,k)=>{
+  const d=document.createElement('div');d.className='station';
+  d.innerHTML=`<div class="st-title">${s.title}</div><div class="tools">${s.tools.map(id=>`<div class="tool" data-id="${id}">${ING[id].art()}<span class="lbl">${ING[id].name}${ING[id].sub?' '+ING[id].sub:''}</span><span class="badge"></span></div>`).join('')}</div>`;
+  st.appendChild(d);
+  $('dots').insertAdjacentHTML('beforeend','<b></b>');
+});
+function page(){return Math.round(st.scrollLeft/st.clientWidth)}
+function updDots(){const p=page();[...$('dots').children].forEach((b,k)=>b.classList.toggle('on',k===p));$('prev').style.visibility=p?'visible':'hidden';$('next').style.visibility=p<STATIONS.length-1?'visible':'hidden'}
+st.addEventListener('scroll',updDots);
+$('prev').onclick=()=>st.scrollTo({left:(page()-1)*st.clientWidth,behavior:'smooth'});
+$('next').onclick=()=>st.scrollTo({left:(page()+1)*st.clientWidth,behavior:'smooth'});
+
+/* ================= amount picker ================= */
+function pick(id,cb){
+  const i=ING[id];
+  $('card').innerHTML=`<h2>${i.name}</h2><div class="help">얼마나 부을까요?</div><div class="opts">${i.opts.map(v=>`<button class="btn" data-v="${v}">${v}ml</button>`).join('')}</div><div class="opts" style="grid-template-columns:1fr"><button class="btn" data-v="0">취소</button></div>`;
+  $('modal').style.display='flex';
+  $('card').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('modal').style.display='none';const v=+b.dataset.v;if(v)cb(v)});
+}
+function apply(id){const i=ING[id];if(i.kind==='ml')pick(id,v=>add(id,v));else add(id,i.kind==='count'?1:undefined)}
+
+/* ================= input handling per mode ================= */
+let drag=null,hold=null;
+st.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tool');if(!t||served)return;const id=t.dataset.id,i=ING[id];
+  if(mode==='A')return;
+  if(mode==='C'){
+    if(i.kind!=='ml'){apply(id);return}
+    if(!steps.length)return toast('먼저 컵을 골라요');
+    t.setPointerCapture(e.pointerId);
+    hold={id,ml:0,t0:performance.now()};$('gauge').style.display='block';
+    const tick=()=>{if(!hold)return;hold.ml=Math.min(400,Math.round((performance.now()-hold.t0)/1000*70/5)*5);
+      $('gauge').innerHTML=`${i.name} ${hold.ml}ml<small>손을 떼면 멈춰요</small>`;render({id,amt:hold.ml});hold.raf=requestAnimationFrame(tick)};tick();return;
+  }
+  // B : drag
+  e.preventDefault();t.setPointerCapture(e.pointerId);
+  const g=document.createElement('div');g.className='ghost';g.innerHTML=i.art();$('app').appendChild(g);
+  drag={id,g};move(e);
+});
+function move(e){if(!drag)return;const a=$('app').getBoundingClientRect();drag.g.style.left=(e.clientX-a.left)+'px';drag.g.style.top=(e.clientY-a.top)+'px';
+  const r=$('slot').getBoundingClientRect();drag.over=e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-30&&e.clientY<r.bottom;$('slot').classList.toggle('hi',drag.over)}
+st.addEventListener('pointermove',move);
+st.addEventListener('click',e=>{if(mode!=='A'||served)return;const t=e.target.closest('.tool');if(t)apply(t.dataset.id)});
+function up(){
+  if(hold){cancelAnimationFrame(hold.raf);$('gauge').style.display='none';const h=hold;hold=null;if(h.ml>0)add(h.id,h.ml);else render()}
+  if(drag){drag.g.remove();$('slot').classList.remove('hi');const d=drag;drag=null;if(d.over)apply(d.id)}
+}
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+
+/* ================= recipe phone ================= */
+$('phone').onclick=()=>{
+  $('card').innerHTML=`<button class="x" id="cx">✕</button><h2>${ORDER.name}</h2><div><span class="tag ${ORDER.temp==='ICE'?'ice':'hot'}" style="display:inline-block;color:#fff;border-radius:9px;padding:0 8px;font-size:13px;background:${ORDER.temp==='ICE'?'#5aa7de':'#e2735f'}">${ORDER.temp}</span></div>
+  <p class="help">${ORDER.desc}</p>${ORDER.steps.map(s=>{const i=ING[s.id];return `<div class="ing"><span>${i.name}</span>${s.amt!=null?`<em>${s.amt}${i.unit==='P'?'펌프':i.unit==='shot'?'샷':'ml'}</em>`:''}</div>`}).join('')}`;
+  $('modal').style.display='flex';$('cx').onclick=()=>$('modal').style.display='none';
+};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none'});
+
+/* ================= serve & grade ================= */
+function face(kind){const m=$('mouth');m.setAttribute('d',kind==='happy'?'M121 134 q10 12 20 0':kind==='meh'?'M123 138 h16':kind==='sad'?'M123 140 q8 -7 16 0':'M123 136 q8 7 16 0')}
+function grade(){
+  if(!steps.length)return toast('아직 만든 음료가 없어요');
+  const A=ORDER.steps,n=Math.max(A.length,steps.length);let wrong=0,lines=[];
+  for(let k=0;k<n;k++){const a=A[k],s=steps[k];
+    const good=a&&s&&a.id===s.id&&(a.amt==null||(ING[a.id].kind==='ml'?Math.abs(a.amt-s.amt)<=10:a.amt===s.amt));
+    if(!good)wrong++;
+    lines.push(`<div class="res-line"><b class="${good?'ok':'ng'}">${good?'○':'✕'}</b> ${k+1}. ${s?fmt(s):'(빠짐)'}${good?'':` <span class="ng">→ ${a?fmt(a):'(필요 없음)'}</span>`}</div>`)}
+  const score=Math.max(0,100-wrong*25),tip=score===100?3000:score>=75?1000:0,price=4500;
+  money+=price+tip;sat=Math.round((sat+score)/2);served=true;
+  $('money').textContent=money.toLocaleString();$('sat').textContent=sat+'%';
+  face(score===100?'happy':score>=50?'meh':'sad');
+  $('bubble').innerHTML=score===100?'완벽해요! 딱 제가 원하던 맛이에요 ☕':score>=50?'음… 뭔가 조금 다른데요?':'이건 제가 주문한 게 아닌 것 같아요…';
+  if(tip)$('coins').insertAdjacentHTML('beforeend',`<circle cx="${392+Math.random()*18}" cy="${170-$('coins').children.length*2}" r="4" fill="#f6c453" stroke="#6b4a3a" stroke-width="1.5"/>`);
+  $('card').innerHTML=`<h2>${score===100?'완벽해요!':'레시피 확인'}</h2><div class="help">정확도 ${score}% · 음료값 ${price.toLocaleString()}원 · 팁 ${tip.toLocaleString()}원</div>${lines.join('')}<div class="opts" style="grid-template-columns:1fr"><button class="btn serve" id="nextc">다음 손님 받기</button></div>`;
+  $('modal').style.display='flex';$('nextc').onclick=()=>{$('modal').style.display='none';newCustomer()};
+}
+function newCustomer(){steps=[];served=false;face('normal');
+  $('bubble').innerHTML=`<span class="tag ice">ICE</span>${ORDER.name} 한 잔 주세요!<small>왼쪽 아래 📱 레시피를 볼 수 있어요</small>`;render()}
+$('serve').onclick=grade;
+$('trash').onclick=()=>{if(served)return;steps=[];render();toast('음료를 버렸어요')};
+
+/* ================= mode switch ================= */
+const HELP={A:'재료를 탭해서 넣어요',B:'재료를 끌어서 아래 컵에 놓아요',C:'우유·물은 꾹 눌러서 부어요'};
+document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.proto button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.mode;newCustomer();toast(HELP[mode])});
+newCustomer();updDots();
+</script>
+</body>
+</html>
