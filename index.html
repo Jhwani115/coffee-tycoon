@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fbf4e4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>10000LAB COFFEE 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <button class="hbtn" id="menuBtn" aria-label="메뉴">☰</button>
+    <div class="brand">10000LAB<span>COFFEE</span></div>
+    <div class="pill"><i>💵</i><span id="money">0</span></div>
+    <div class="pill"><i>🔥</i><span id="streak">0</span></div>
+    <button class="hbtn" id="sndBtn" aria-label="소리">🔊</button>
+  </header>
+
+  <section id="counter">
+    <div class="wall"></div>
+    <div class="window"><i></i><i></i></div>
+    <div class="menuboard">MENU<br><span>━━ ━<br>━ ━━<br>━━━</span></div>
+    <div id="custWrap"></div>
+    <div id="bubble"></div>
+    <div class="counter-top"></div>
+    <div id="serve"><span>픽업대</span><small>완성한 음료를<br>여기로</small></div>
+  </section>
+
+  <nav id="tabs"></nav>
+  <main id="stations"></main>
+
+  <footer id="tray">
+    <button id="phone" aria-label="레시피 폰"><svg viewBox="0 0 44 56" width="40" height="52"><rect x="4" y="2" width="36" height="52" rx="7" fill="#fffaf0" stroke="#6b4a3a" stroke-width="3"/><rect x="9" y="8" width="26" height="34" rx="3" fill="#f8e7b4"/><path d="M14 16h16M14 22h16M14 28h10" stroke="#c98f5e" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="48" r="2.5" fill="#6b4a3a"/></svg><span>레시피</span></button>
+    <div class="slots">
+      <div class="spot tray" data-spot="t0"><span class="spot-lbl">작업 칸</span></div>
+      <div class="spot tray" data-spot="t1"><span class="spot-lbl">작업 칸</span></div>
+      <div class="spot tray" data-spot="t2"><span class="spot-lbl">작업 칸</span></div>
+      <div class="spot tray" data-spot="t3"><span class="spot-lbl">작업 칸</span></div>
+    </div>
+    <button id="trash" aria-label="휴지통"><svg viewBox="0 0 44 56" width="38" height="50"><path d="M8 16h28l-3 36h-22z" fill="#c9d1d9" stroke="#6b4a3a" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="9" width="36" height="8" rx="3" fill="#aab4be" stroke="#6b4a3a" stroke-width="3"/><path d="M17 9v-4h10v4" fill="none" stroke="#6b4a3a" stroke-width="3"/><path d="M17 24v22M27 24v22" stroke="#6b4a3a" stroke-width="2.5" stroke-linecap="round"/></svg><span>버리기</span></button>
+  </footer>
+
+  <div id="ghosts"></div>
+  <div id="pourStream"></div>
+  <div id="readout"></div>
+  <div id="toast"></div>
+  <div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+  <div id="menu"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
