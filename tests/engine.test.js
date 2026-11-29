@@ -19,8 +19,8 @@ const shots = (c, n, ing = 'shot') => { const g = E.newCtr('shotglass'); E.addCo
 
 // 1. 아메리카노 ICE: 계량컵으로 물 200 → 얼음 → 샷잔 2샷
 { const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); pourAmt(m, 'water', 204); E.pourInto(m, cup); E.addIce(cup); shots(cup, 2); check('아메리카노 ICE', R('americano', 'ICE'), cup); }
-// 1-b. 순서 틀림: 얼음을 먼저
-{ const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); E.addIce(cup); pourAmt(m, 'water', 200); E.pourInto(m, cup); shots(cup, 2); check('아메리카노 ICE 순서 틀림', R('americano', 'ICE'), cup, false); }
+// 1-b. 얼음을 먼저 넣어도 물은 200ml 계량이라 정답
+{ const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); E.addIce(cup); pourAmt(m, 'water', 200); E.pourInto(m, cup); shots(cup, 2); check('아메리카노 ICE 얼음 먼저(계량한 물이라 정답)', R('americano', 'ICE'), cup); }
 // 1-c. 샷 1개만
 { const cup = E.newCtr('icecup'); pourAmt(cup, 'water', 200); E.addIce(cup); shots(cup, 1); check('아메리카노 ICE 1샷(오답)', R('americano', 'ICE'), cup, false); }
 // 2. 아메리카노 HOT
@@ -91,6 +91,18 @@ const shots = (c, n, ing = 'shot') => { const g = E.newCtr('shotglass'); E.addCo
   for (let i = 0; i < 3; i++) E.addCount(b, 'cookieCrumb'); E.stir(b); E.pourInto(b, cup); E.addTopping(cup, 'whip'); E.addTopping(cup, 'cookieTop'); check('초코베리 딸기를 블렌더에(오답)', R('chocoBerry', 'ICE'), cup, false); }
 // 27. 바닐라크림 콜드브루: 코휩·바닐라·우유 순서 바꿔도 정답
 { const cup = E.newCtr('icecup'); E.addCount(cup, 'vanilla'); for (let i = 0; i < 3; i++) E.addCount(cup, 'cowhip'); pourAmt(cup, 'milk', 150); E.addIce(cup); pourAmt(cup, 'coldbrew', 75); check('바닐라크림 콜드브루 순서 무관', R('vcColdbrew', 'ICE'), cup); }
+
+// ---- 얼음 순서 ----
+// 28. 아메리카노 ICE: 샷 → 얼음 → 물 200ml (모두 계량이라 정답)
+{ const cup = E.newCtr('icecup'); shots(cup, 2); E.addIce(cup); pourAmt(cup, 'water', 200); check('아메리카노 ICE 샷·얼음·물 순서 무관', R('americano', 'ICE'), cup); }
+// 29. 딸기라떼: 우유 상단까지 먼저 붓고 얼음 → 오답 (상단까지 채우는 우유는 얼음 다음)
+{ const cup = E.newCtr('icecup'); pourAmt(cup, 'strawBase', 90); pourToFill(cup, 'milk', 0.93); E.addIce(cup); check('딸기라떼 우유 먼저 얼음 나중(오답)', R('strawLatte', 'ICE'), cup, false); }
+// 30. 카페라떼 ICE: 얼음 → 샷 → 얼음(고봉) → 우유 200ml (정답)
+{ const cup = E.newCtr('icecup'); E.addIce(cup); shots(cup, 2); E.addIce(cup); pourAmt(cup, 'milk', 200); check('카페라떼 ICE 얼음 나눠 넣기 → 고봉', R('cafeLatte', 'ICE'), cup); }
+// 31. 카페라떼 ICE: 얼음 한 번만(고봉 아님) → 오답
+{ const cup = E.newCtr('icecup'); E.addIce(cup); shots(cup, 2); pourAmt(cup, 'milk', 200); check('카페라떼 ICE 얼음 한 번(오답)', R('cafeLatte', 'ICE'), cup, false); }
+// 32. 레몬스파클링: 얼음을 섞기 전에 → 오답 (섞기가 경계)
+{ const cup = E.newCtr('icecup'); for (let i = 0; i < 4; i++) E.addCount(cup, 'lemonBase'); E.addIce(cup); E.addSoda(cup); E.stir(cup); check('레몬스파클링 얼음 먼저(오답)', R('lemonAde', 'ICE'), cup, false); }
 
 // 모든 메뉴 토큰이 tokenLabel로 읽히는지
 MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.forEach(s => { const l = ctx.tokenLabel(s); if (!l || l.includes('undefined')) { fail++; console.log('라벨 오류', m.name, s); } })));

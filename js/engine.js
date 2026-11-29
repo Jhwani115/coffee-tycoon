@@ -106,7 +106,14 @@ const Engine = (() => {
       if (e.t === 'add' && p && p.t === 'add' && p.ing === e.ing && p.unit === e.unit) {
         p.amt += e.amt; if (e.ctx) p.ctx = e.ctx; return;
       }
-      if (e.t === 'act' && e.a === 'ice' && p && p.t === 'act' && (p.a === 'ice' || p.a === 'iceHeap')) { p.a = 'iceHeap'; return; }
+      if (e.t === 'act' && e.a === 'ice') {
+        // 얼음 사이에 샷 · 펌프 · 스푼 · g 계량만 있었으면 같은 얼음으로 보고 고봉 처리
+        for (let k = out.length - 1; k >= 0; k--) {
+          const q = out[k];
+          if (q.t === 'act' && (q.a === 'ice' || q.a === 'iceHeap')) { q.a = 'iceHeap'; return; }
+          if (!(q.t === 'add' && ['shot', 'P', 'S', 'g'].includes(q.unit))) break;
+        }
+      }
       if (e.t === 'act' && e.a === 'iceScoop' && p && p.t === 'act' && p.a === 'iceScoop') { p.n++; return; }
       const c = { ...e }; if (c.a === 'iceScoop') c.n = 1;
       out.push(c);
@@ -160,7 +167,7 @@ const Engine = (() => {
      순서를 지키는 경계. 레시피의 '|' 는 묶음을 강제로 나누는 표시. */
   function isFree(tok) {
     const [k, v] = parseToken(tok);
-    if (k === 'bag' || k === 'iceScoop' || k === 'littleWater' || k === 'soda') return true;
+    if (k === 'bag' || k === 'iceScoop' || k === 'littleWater' || k === 'soda' || k === 'ice' || k === 'iceHeap') return true;
     if (!ING[k] || !v || ING[k].how === 'topping') return false;
     return !(v === 'top' || v === '2/3' || v.startsWith('line') || v.startsWith('nose'));
   }
