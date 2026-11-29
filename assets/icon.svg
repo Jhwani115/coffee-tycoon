@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <pattern id="st" width="128" height="1024" patternUnits="userSpaceOnUse">
+      <rect width="64" height="1024" fill="#f8e7b4"/><rect x="64" width="64" height="1024" fill="#fbefcd"/>
+    </pattern>
+    <clipPath id="cup"><path d="M318 300 H706 L660 860 H364 Z"/></clipPath>
+  </defs>
+  <!-- 배경 -->
+  <rect width="1024" height="1024" fill="url(#st)"/>
+  <rect y="760" width="1024" height="264" fill="#d39a68"/>
+  <rect y="752" width="1024" height="22" fill="#6b4a3a"/>
+  <!-- 빨대 -->
+  <path d="M560 330 L640 120 L690 132" fill="none" stroke="#6b4a3a" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M560 330 L640 120 L690 132" fill="none" stroke="#f4a7a0" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 컵 안 -->
+  <path d="M318 300 H706 L660 860 H364 Z" fill="#eef7fc"/>
+  <g clip-path="url(#cup)">
+    <rect x="300" y="640" width="420" height="230" fill="#fffdf6"/>
+    <rect x="300" y="560" width="420" height="90" fill="#e8d2b4"/>
+    <rect x="300" y="420" width="420" height="150" fill="#7a4424"/>
+    <rect x="300" y="404" width="420" height="22" fill="#5a2c14"/>
+    <g fill="#ffffff" fill-opacity=".6" stroke="#9cc6de" stroke-width="10">
+      <rect x="352" y="330" width="96" height="88" rx="22"/>
+      <rect x="470" y="344" width="96" height="88" rx="22"/>
+      <rect x="588" y="326" width="90" height="88" rx="22"/>
+      <rect x="400" y="470" width="96" height="88" rx="22"/>
+      <rect x="530" y="500" width="96" height="88" rx="22"/>
+    </g>
+  </g>
+  <!-- 컵 테두리 · 반사광 -->
+  <path d="M318 300 H706 L660 860 H364 Z" fill="none" stroke="#6b4a3a" stroke-width="26" stroke-linejoin="round"/>
+  <path d="M290 300 H734" stroke="#6b4a3a" stroke-width="34" stroke-linecap="round"/>
+  <path d="M370 360 L398 790" stroke="#ffffff" stroke-width="26" stroke-linecap="round" opacity=".85"/>
+  <!-- 글자 -->
+  <text x="512" y="958" text-anchor="middle" font-family="Jua, 'Arial Rounded MT Bold', sans-serif" font-size="128" fill="#fffaf0" stroke="#6b4a3a" stroke-width="14" paint-order="stroke" letter-spacing="2">10000LAB</text>
+</svg>
