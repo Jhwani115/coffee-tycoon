@@ -68,7 +68,7 @@
         <div class="hotwater">
           <div class="hw-body"><span>온수기</span><div class="hw-spout"></div><div class="hw-stream"></div></div>
           ${spot('hw', '컵 놓는 곳', 'small')}
-          <button class="mbtn hold" data-act="hotwater">꾹 누르기</button>
+          <button class="mbtn hold" data-act="hotwater">온수 받기</button>
         </div>
       </div>
       <div class="row">
@@ -87,7 +87,7 @@
         ${tile('pour:milkteaBase', Art.A.bottle('밀크티', '#c89a6a'), '밀크티베이스')}
         ${tile('soda', Art.A.can(), '탄산수 캔')}
       </div></div>
-      <div class="hint">병을 컵 위로 끌어다 대고 있으면 부어져요 · 손을 떼면 멈춰요</div>` },
+      <div class="hint">병을 용기 위로 끌어다 놓으면 양을 고를 수 있어요</div>` },
     { id: 'syrup', tab: '시럽·저울', icon: '⚖️', html: () => `
       <div class="pumps">
         <div class="pump-rack">
@@ -213,7 +213,6 @@
     moveGhost(drag.ghost, e.clientX, e.clientY);
     const t = hitAt(e.clientX, e.clientY);
     setHover(t);
-    if (drag.pourKind) updatePourTarget(t);
     edgeSwitch(e.clientX, e.clientY);
   });
 
@@ -274,14 +273,75 @@
     const t = cancel ? null : hitAt(e.clientX, e.clientY);
     d.ghost.remove(); if (d.cid && d.el) d.el.classList.remove('lifted');
     drag = null;
-    if (!t || d.pourKind) return;
+    if (!t) return;
+    if (d.pourKind) {
+      const c = t.classList.contains('ctr') ? ctrs[t.dataset.cid] : null;
+      if (!c) return toast('용기 위에 놓아야 해요');
+      if (d.pourKind === 'weigh' && spotOf(c.id) !== 'scale') return toast('g으로 재는 재료예요. 용기를 저울 위에 올려요');
+      return pourPicker(c, d.ing);
+    }
     drop(d, t, e);
+  }
+
+  /* ---------------- 양 고르기 ---------------- */
+  const ML_OPTS = [25, 50, 70, 75, 90, 100, 125, 150, 175, 200, 250, 300];
+  const G_OPTS = [20, 30, 40, 50, 60, 90, 120];
+  function pourPicker(c, ing) {
+    const d = CONTAINERS[c.type], info = ING[ing], isG = info.unit === 'g';
+    const btn = (v, label) => `<button class="btn amt" data-v="${v}">${label}</button>`;
+    let html = `<h2>${info.name}</h2><div class="sub">→ ${d.name}${isG ? ` · 저울 ${Math.round(gross() - tare)}g` : ''}</div>`;
+    if (isG) html += `<h3 class="ph">무게</h3><div class="amts">${G_OPTS.map(v => btn('g' + v, v + 'g')).join('')}</div>`;
+    else {
+      html += `<h3 class="ph">양</h3><div class="amts">${ML_OPTS.map(v => btn('ml' + v, v + 'ml')).join('')}</div>`;
+      if (d.cup) html += `<h3 class="ph">컵 기준</h3><div class="amts wide">${btn('top', '컵 상단까지')}${btn('2/3', '컵 3분의 2까지')}</div>`;
+      if (d.measure) html += `<h3 class="ph">계량컵 눈금</h3><div class="amts">${d.marks.map(v => btn('line' + v, v + 'ml 선까지')).join('')}</div>`;
+      if (d.pitcher) html += `<h3 class="ph">스팀컵 코 기준</h3><div class="amts wide">${Object.keys(PITCHER_LEVEL).map(k => btn(k, PITCHER_LABEL[k])).join('')}</div>`;
+    }
+    html += `<div class="btns"><button class="btn" id="pcancel">취소</button></div>`;
+    modal(html);
+    $('#pcancel').onclick = closeModal;
+    $$('#modalCard .amt').forEach(b => b.onclick = () => {
+      const v = b.dataset.v, cap = d.cap, now = c.liquid + Engine.iceVol(c) + c.foam;
+      let amt;
+      if (v.startsWith('ml')) amt = +v.slice(2);
+      else if (v.startsWith('g')) amt = +v.slice(1);
+      else if (v === 'top') amt = cap * 0.93 - now;
+      else if (v === '2/3') amt = cap * 0.67 - now;
+      else if (v.startsWith('line')) amt = +v.slice(4) - c.liquid;
+      else amt = PITCHER_LEVEL[v] - c.liquid;
+      amt = Math.round(amt);
+      if (amt <= 0) return toast('이미 그 높이까지 차 있어요');
+      closeModal(); animatePour(c, ing, amt, b.textContent);
+    });
+  }
+  /* 고른 양만큼 천천히 부어지는 모습 */
+  function animatePour(c, ing, amt, label) {
+    const sId = spotOf(c.id); if (!sId) return;
+    const el = spotEl(sId), r = el.getBoundingClientRect();
+    const src = ing === 'hotwater' ? null : $(`.src[data-src$=":${ing}"] svg`);
+    const g = src ? makeGhost(src.outerHTML, r.left + r.width / 2 + 22, r.top + 10, 'tool bottle pouring') : null;
+    const st = $('#pourStream'), a = app.getBoundingClientRect();
+    st.style.background = ING[ing].color; st.style.left = (r.left - a.left + r.width / 2 - 2) + 'px';
+    st.style.top = (r.top - a.top - 14) + 'px'; st.style.height = (r.height * 0.55) + 'px'; st.classList.add('on');
+    if (ing === 'hotwater') $('.hw-stream').classList.add('on');
+    Sound.loop('pour', 'pour', 0.8);
+    const T = Math.min(1600, 500 + amt * 4), t0 = performance.now(); let done = 0;
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / T), want = amt * k;
+      if (want > done) { Engine.pourLiquid(c, ing, want - done); done = want; renderCtr(c); }
+      if (k < 1 && ctrs[c.id]) return requestAnimationFrame(step);
+      Engine.closePour(c); Sound.stop('pour'); st.classList.remove('on'); $('.hw-stream').classList.remove('on');
+      if (g) g.remove();
+      toast(`${ING[ing].name} ${label} 부었어요`);
+      if (c.overflow) toast('넘쳤어요! 버리고 다시 만들어요');
+    };
+    requestAnimationFrame(step);
   }
 
   function tap(d) {
     if (d.src && d.src.startsWith('cup:')) return spawn(d.src.slice(4));
     if (d.cid) return showContents(ctrs[d.cid]);
-    if (d.src && (d.src.startsWith('pour:') || d.src.startsWith('weigh:'))) return toast('병을 끌어서 용기 위에 대고 있어요');
+    if (d.src && (d.src.startsWith('pour:') || d.src.startsWith('weigh:'))) return toast('병을 용기 위로 끌어다 놓으면 양을 고를 수 있어요');
     toast('용기 위로 끌어다 놓아요');
   }
 
@@ -362,7 +422,7 @@
     if (a.startsWith('steam')) return doSteam(a, b);
     if (a === 'hotwater') {
       const c = ctrs[spots.hw]; if (!c) return toast('온수기 아래에 용기를 먼저 놓아요');
-      holdHW = { c, btn: b }; b.classList.add('down'); $('.hw-stream').classList.add('on'); Sound.loop('pour', 'hw', 0.8); return;
+      return pourPicker(c, 'hotwater');
     }
     if (a === 'blend') return doBlend(b);
     if (a === 'tare') { tare = gross(); updScale(); Sound.play('beep'); return; }
@@ -534,9 +594,14 @@
   }
 
   /* ---------------- 모달 · 토스트 ---------------- */
-  function modal(html) { $('#modalCard').innerHTML = html; $('#modal').classList.add('open'); }
+  let modalAt = 0;
+  function modal(html) {
+    const m = $('#modal'); $('#modalCard').innerHTML = html; m.classList.add('open', 'fresh'); modalAt = performance.now();
+    setTimeout(() => m.classList.remove('fresh'), 350);   // 창을 연 탭이 창 안 버튼까지 누르지 않도록
+  }
   function closeModal() { $('#modal').classList.remove('open'); }
-  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#nextc')) closeModal(); });
+  // 창을 연 그 탭이 바로 바깥을 눌러 닫히지 않도록 잠깐 무시
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#nextc') && performance.now() - modalAt > 500) closeModal(); });
   let toastT;
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
 

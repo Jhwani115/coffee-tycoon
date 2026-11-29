@@ -35,7 +35,7 @@ const PITCHER_LABEL = { 'nose-1': '코 밑 1cm', 'nose': '코에 닿게', 'nose+
    how: pour(병을 끌어 붓기, ml) / weigh(병을 끌어 붓기, g·저울) / pump / spoon / topping / bag / special */
 const ING = {
   // ---- 액체 (계량해서 붓기)
-  milk:        { name: '우유',        how: 'pour', unit: 'ml', color: '#fffdf6' },
+  milk:        { name: '우유',        how: 'pour', unit: 'ml', color: '#fbefd6' },
   water:       { name: '물',          how: 'pour', unit: 'ml', color: '#dff0fa' },
   hotwater:    { name: '뜨거운 물',    how: 'tap',  unit: 'ml', color: '#e8f4fb' },
   coldbrew:    { name: '콜드브루',     how: 'pour', unit: 'ml', color: '#4a2614' },

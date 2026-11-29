@@ -256,3 +256,10 @@ details{margin:8px 0;font-size:14px}summary{color:#2f5aa8}
 .bi-head{display:flex;justify-content:space-between;font-size:16px}
 .bi-head span{color:#9a7a64;font-size:13px}
 .bi-t{margin-top:4px}
+
+/* 양 고르기 */
+.card h3.ph{font-weight:normal;font-size:14px;color:#9a7a64;margin:10px 0 4px}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.amts.wide{grid-template-columns:repeat(2,1fr)}
+.btn.amt{padding:9px 0;font-size:14px;box-shadow:0 2px 0 var(--line)}
+.modal.fresh .card{pointer-events:none}

@@ -27,13 +27,20 @@ const Art = (() => {
     const H = g.bot - g.top, cap = d.cap;
     const yFor = ml => g.bot - Math.min(1.08, ml / cap) * H;
     let inner = '';
-    // 액체 층
+    // 액체 층 — 얼음이 든 컵은 얼음이 자리를 차지하므로 수면이 그만큼 올라감
+    const iv = typeof Engine !== 'undefined' && c.liquid > 0 ? Engine.iceVol(c) : 0;
+    const k = iv ? Math.min(cap * 1.02, c.liquid + iv) / c.liquid : 1;
     let acc = 0;
     c.layers.forEach(l => {
-      const y1 = yFor(acc + l.ml), y2 = yFor(acc);
+      const y1 = yFor((acc + l.ml) * k), y2 = yFor(acc * k);
       inner += `<path d="${band(g, Math.max(g.top - 2, y1), y2)}" fill="${l.color}"${l.ice ? ' opacity=".85"' : ''}/>`;
       acc += l.ml;
     });
+    if (acc > 0) { // 수면 선
+      const ys = Math.max(g.top, yFor(acc * k));
+      inner += `<path d="M${xAt(g, ys, 0)} ${ys} H${xAt(g, ys, 1)}" stroke="#b08a63" stroke-width="2" opacity=".75"/>`;
+    }
+    acc *= k;
     // 거품
     if (c.foam > 0 && acc > 0) {
       const y1 = yFor(acc + c.foam), y2 = yFor(acc);
@@ -44,8 +51,9 @@ const Art = (() => {
       const iceTop = d.cup || d.measure ? g.top + 4 : yFor(acc);
       const s = Math.max(9, (g.xt[1] - g.xt[0]) / 4.2);
       for (let y = g.bot - s - 2, r = 0; y > iceTop - 2; y -= s * 0.95, r++)
-        for (let x = xAt(g, y, 0) + 3 + (r % 2) * s * 0.45; x < xAt(g, y, 1) - s - 1; x += s * 1.05)
-          inner += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s * 0.9}" height="${s * 0.85}" rx="${s * 0.25}" fill="#fff" fill-opacity=".55" stroke="#9cc6de" stroke-width="1.4"/>`;
+        for (let L0 = xAt(g, y, 0) + 2, W = xAt(g, y, 1) - 2 - L0, n = Math.floor((W - (r % 2) * s * 0.45) / (s * 1.05)),
+                 x = L0 + (W - n * s * 1.05) / 2 + (r % 2) * s * 0.22, i = 0; i < n; i++, x += s * 1.05)
+          inner += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s * 0.9}" height="${s * 0.85}" rx="${s * 0.25}" fill="#fff" fill-opacity=".28" stroke="#8fbcd6" stroke-width="1.5"/>`;
     }
     let out = `<defs><clipPath id="${id}"><path d="${bodyPath(g)}"/></clipPath></defs>`;
     // 몸통 (뒤)
