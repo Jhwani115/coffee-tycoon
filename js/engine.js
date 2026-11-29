@@ -154,14 +154,59 @@ const Engine = (() => {
     return s;
   }
 
-  /* LCS 정렬로 빠진 단계 / 추가된 단계 / 틀린 단계를 구분 */
+  /* ---- 순서 상관없는 묶음 ----
+     같은 용기에 연달아 넣는 재료(샷 · 펌프 · 스푼 · ml/g 계량 · 티백 · 물 조금 · 블렌더 얼음 · 탄산수)는 순서 무관.
+     얼음 · 스팀 · 섞기 · 블렌딩 · 우려놓기 · 토핑, 그리고 높이에 맞춰 채우는 액체(상단까지 · 3분의 2 · ○ml 선 · 스팀컵 코)는
+     순서를 지키는 경계. 레시피의 '|' 는 묶음을 강제로 나누는 표시. */
+  function isFree(tok) {
+    const [k, v] = parseToken(tok);
+    if (k === 'bag' || k === 'iceScoop' || k === 'littleWater' || k === 'soda') return true;
+    if (!ING[k] || !v || ING[k].how === 'topping') return false;
+    return !(v === 'top' || v === '2/3' || v.startsWith('line') || v.startsWith('nose'));
+  }
+  function segments(steps) {
+    const out = []; let cur = null;
+    steps.forEach(t => {
+      if (t === '|') { cur = null; return; }
+      if (isFree(t)) { if (!cur) { cur = []; out.push(cur); } cur.push(t); }
+      else { cur = null; out.push([t]); }
+    });
+    return out;
+  }
+  /* 묶음 안 토큰들을 이벤트들과 1:1로 짝지을 수 있으면 그 순서를 돌려줌 */
+  function assign(toks, evs) {
+    const used = new Array(evs.length).fill(false), order = new Array(toks.length);
+    const go = i => {
+      if (i === toks.length) return true;
+      for (let j = 0; j < evs.length; j++) if (!used[j] && match(toks[i], evs[j])) {
+        used[j] = true; order[j] = toks[i]; if (go(i + 1)) return true; used[j] = false;
+      }
+      return false;
+    };
+    return toks.length === evs.length && go(0) ? order : null;
+  }
+
+  /* 채점: 묶음 단위로 맞춰 보고, 화면 표시는 LCS 정렬로 빠짐 / 추가 / 틀림을 구분 */
   function grade(recipe, ctr) {
     const evs = normalize(ctr.log).filter(e => !(e.t === 'act' && e.a === 'steep' && !recipe.steps.includes('steep')));
-    const R = recipe.steps, n = R.length, m = evs.length;
+    const segs = segments(recipe.steps);
+    // 1) 정답 판정 + 플레이어 순서에 맞춘 레시피 순서 만들기
+    let j = 0, seqOk = true; const R = [];
+    segs.forEach(seg => {
+      const win = evs.slice(j, j + seg.length), ord = seg.length > 1 ? assign(seg, win) : (match(seg[0], win[0]) ? seg : null);
+      if (ord) { R.push(...ord); j += seg.length; return; }
+      seqOk = false;
+      // 틀린 묶음은 플레이어가 넣은 순서에 가깝게 정렬해서 보여 줌
+      const pos = t => { const k = evs.findIndex((e, x) => x >= j && match(t, e)); return k < 0 ? 1e9 : k; };
+      R.push(...[...seg].sort((a, b) => pos(a) - pos(b)));
+      j += seg.length;
+    });
+    if (j !== evs.length) seqOk = false;
+    const n = R.length, m = evs.length;
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
       dp[i][j] = match(R[i], evs[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-    const raw = []; let i = 0, j = 0;
+    const raw = []; let i = 0; j = 0;
     while (i < n || j < m) {
       if (i < n && j < m && match(R[i], evs[j])) { raw.push({ ok: true, want: tokenLabel(R[i]), got: eventLabel(evs[j]) }); i++; j++; }
       else if (i < n && (j >= m || dp[i + 1][j] >= dp[i][j + 1])) { raw.push({ ok: false, kind: 'missing', want: tokenLabel(R[i]), got: null }); i++; }
@@ -176,7 +221,7 @@ const Engine = (() => {
       } else rows.push(a);
     }
     const cupOk = ctr.type === recipe.cup;
-    const ok = cupOk && rows.every(r => r.ok);
+    const ok = cupOk && seqOk && rows.every(r => r.ok);
     return { ok, cupOk, rows, cupWant: CONTAINERS[recipe.cup].name, cupGot: CONTAINERS[ctr.type].name };
   }
 
@@ -188,6 +233,6 @@ const Engine = (() => {
   function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 
   return { newCtr, pourLiquid, closePour, addCount, act, addIce, addTopping, addBag, addSoda, addLittleWater,
-           stir, blend, steam, pourInto, tick, steepLeft, normalize, grade, match, fill, iceVol, eventLabel, mixColor };
+           stir, blend, steam, pourInto, tick, steepLeft, normalize, grade, match, segments, fill, iceVol, eventLabel, mixColor };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

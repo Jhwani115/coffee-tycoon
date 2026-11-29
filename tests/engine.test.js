@@ -69,6 +69,29 @@ const shots = (c, n, ing = 'shot') => { const g = E.newCtr('shotglass'); E.addCo
 { const cup = E.newCtr('icecupS'), m = E.newCtr('measureS'); E.addCount(cup, 'sugar'); E.addIce(cup); E.addIce(cup); shots(cup, 2, 'ristretto'); pourAmt(m, 'milk', 90); E.addCount(m, 'cowhip'); E.addCount(m, 'cowhip'); E.stir(m); E.pourInto(m, cup); check('드로우라떼 ICE', R('drawLatte', 'ICE'), cup); }
 // 19. 연유라떼 HOT: 스팀컵에 연유베이스 100 + 바닐라 1P + 우유 코선 + 스팀
 { const cup = E.newCtr('hotcup'), p = E.newCtr('pitcher'), m = E.newCtr('measureS'); shots(cup, 2); pourAmt(m, 'condBase', 100); E.pourInto(m, p); E.addCount(p, 'vanilla'); while (p.liquid < 340) E.pourLiquid(p, 'milk', 2); E.closePour(p); E.steam(p, 'steam'); E.pourInto(p, cup); check('연유라떼 HOT', R('condLatte', 'HOT'), cup); }
+// ---- 순서 상관없는 묶음 ----
+// 20. HOT 바닐라라떼: 시럽을 샷보다 먼저 넣어도 정답
+{ const cup = E.newCtr('hotcup'), p = E.newCtr('pitcher'); for (let i = 0; i < 3; i++) E.addCount(cup, 'vanilla'); shots(cup, 2); pourAmt(p, 'milk', 340); E.steam(p, 'steam'); E.pourInto(p, cup); check('HOT 바닐라라떼 시럽 먼저', R('vanillaLatte', 'HOT'), cup); }
+// 21. HOT 바닐라라떼: 스팀우유를 샷·시럽보다 먼저 → 오답
+{ const cup = E.newCtr('hotcup'), p = E.newCtr('pitcher'); pourAmt(p, 'milk', 340); E.steam(p, 'steam'); E.pourInto(p, cup); shots(cup, 2); for (let i = 0; i < 3; i++) E.addCount(cup, 'vanilla'); check('HOT 바닐라라떼 우유 먼저(오답)', R('vanillaLatte', 'HOT'), cup, false); }
+// 22. 연유라떼 ICE: 블렌더에 샷 먼저, 물 나중 → 정답 / 연유·바닐라 순서 바꿔도 정답
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); E.addCount(cup, 'vanilla'); pourAmt(cup, 'condBase', 75); E.addIce(cup);
+  shots(b, 2); pourAmt(b, 'water', 100); E.blend(b); E.pourInto(b, cup); check('연유라떼 ICE 블렌더 샷 먼저', R('condLatte', 'ICE'), cup); }
+// 23. 연유라떼 ICE: 블렌딩을 안 함 → 오답
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); pourAmt(cup, 'condBase', 75); E.addCount(cup, 'vanilla'); E.addIce(cup);
+  shots(b, 2); pourAmt(b, 'water', 100); E.pourInto(b, cup); check('연유라떼 ICE 블렌딩 빠짐(오답)', R('condLatte', 'ICE'), cup, false); }
+// 24. 플레인요거트: 블렌더 재료 순서 마구 섞어도 정답
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); E.addCount(b, 'lemonBase'); E.addIce(b); for (let i = 0; i < 2; i++) E.addCount(b, 'sugar');
+  pourAmt(b, 'milk', 175); for (let i = 0; i < 3; i++) E.addCount(b, 'yogurtPowder'); E.addLittleWater(b); E.blend(b); E.pourInto(b, cup); check('플레인요거트 순서 무관', R('plainYogurt', 'ICE'), cup); }
+// 25. 말차플랫: 리스트레토를 우유보다 먼저(상단까지 채우는 우유는 경계) → 오답
+{ const cup = E.newCtr('icecupS'); E.addCount(cup, 'sugar'); E.addCount(cup, 'sugar'); pourAmt(cup, 'matchaBase', 25); E.addIce(cup); shots(cup, 2, 'ristretto'); pourToFill(cup, 'milk', 0.93);
+  check('말차플랫 샷 먼저(오답)', R('matchaFlat', 'ICE'), cup, false); }
+// 26. 초코베리: 딸기베이스를 블렌더에 넣으면 오답 (컵 바닥에 따로)
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); pourAmt(b, 'masterBase', 200); pourAmt(b, 'strawBase', 40); E.addLittleWater(b); E.addIce(b); E.blend(b);
+  for (let i = 0; i < 3; i++) E.addCount(b, 'cookieCrumb'); E.stir(b); E.pourInto(b, cup); E.addTopping(cup, 'whip'); E.addTopping(cup, 'cookieTop'); check('초코베리 딸기를 블렌더에(오답)', R('chocoBerry', 'ICE'), cup, false); }
+// 27. 바닐라크림 콜드브루: 코휩·바닐라·우유 순서 바꿔도 정답
+{ const cup = E.newCtr('icecup'); E.addCount(cup, 'vanilla'); for (let i = 0; i < 3; i++) E.addCount(cup, 'cowhip'); pourAmt(cup, 'milk', 150); E.addIce(cup); pourAmt(cup, 'coldbrew', 75); check('바닐라크림 콜드브루 순서 무관', R('vcColdbrew', 'ICE'), cup); }
+
 // 모든 메뉴 토큰이 tokenLabel로 읽히는지
 MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.forEach(s => { const l = ctx.tokenLabel(s); if (!l || l.includes('undefined')) { fail++; console.log('라벨 오류', m.name, s); } })));
 console.log('메뉴 수', MENU.length, '/ 레시피 수', MENU.reduce((a, m) => a + !!m.ICE + !!m.HOT, 0));

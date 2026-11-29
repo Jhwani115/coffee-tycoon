@@ -263,3 +263,4 @@ details{margin:8px 0;font-size:14px}summary{color:#2f5aa8}
 .amts.wide{grid-template-columns:repeat(2,1fr)}
 .btn.amt{padding:9px 0;font-size:14px;box-shadow:0 2px 0 var(--line)}
 .modal.fresh .card{pointer-events:none}
+.rc-steps .anyorder{display:inline-block;font-size:10.5px;background:#e3efd2;color:#4d7a2c;border-radius:8px;padding:0 6px;vertical-align:1px}

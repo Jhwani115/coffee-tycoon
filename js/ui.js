@@ -577,7 +577,9 @@
   function recipeHtml(m, t) {
     const r = m[t];
     return `<div class="rcard"><div class="rc-cup">🥤 ${CONTAINERS[r.cup].name}</div><p class="rc-orig">${r.card}</p>
-      <ol class="rc-steps">${r.steps.map(s => `<li>${tokenLabel(s)}</li>`).join('')}</ol></div>`;
+      <ol class="rc-steps">${Engine.segments(r.steps).map(g => g.length > 1
+        ? `<li class="grp">${g.map(tokenLabel).join(' + ')} <span class="anyorder">순서 무관</span></li>`
+        : `<li>${tokenLabel(g[0])}</li>`).join('')}</ol></div>`;
   }
 
   /* ---------------- 용기 내용 보기 ---------------- */

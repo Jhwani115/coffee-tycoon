@@ -185,7 +185,7 @@ const MENU = [
     ICE: { cup: 'icecup', steps: ['milk:150', 'littleWater', 'iceScoop:1', 'yogurtPowder:3S', 'blueBase:4S', 'blend'], card: '블렌더에 우유 150ml + 물 조금 + 얼음 1스쿱 + 요거트파우더 3S + 블루베리베이스 4S + 블렌딩' } },
   // ---------------- BLENDCCINO
   { id: 'chocoBerry', cat: 'blend', name: '초코베리블렌치노', price: 5800,
-    ICE: { cup: 'icecup', steps: ['strawBase:40g', 'masterBase:200', 'littleWater', 'iceScoop:1', 'blend', 'cookieCrumb:3S', 'stir', 'whip', 'cookieTop'], card: '블렌더에 마스터베이스 200ml + 물 조금 + 얼음 1스쿱 + 블렌딩 후 쿠키분태 3S 넣고 섞기 → 아이스컵에 딸기베이스 40g + 블렌딩한 거 붓기 → 생크림 토핑 + 쿠키분태 토핑' } },
+    ICE: { cup: 'icecup', steps: ['strawBase:40g', '|', 'masterBase:200', 'littleWater', 'iceScoop:1', 'blend', 'cookieCrumb:3S', 'stir', 'whip', 'cookieTop'], card: '블렌더에 마스터베이스 200ml + 물 조금 + 얼음 1스쿱 + 블렌딩 후 쿠키분태 3S 넣고 섞기 → 아이스컵에 딸기베이스 40g + 블렌딩한 거 붓기 → 생크림 토핑 + 쿠키분태 토핑' } },
   { id: 'javachip', cat: 'blend', name: '자바칩블렌치노', price: 5300,
     ICE: { cup: 'icecup', steps: ['masterBase:200', 'littleWater', 'iceScoop:1', 'javachip:3S', 'chunkchip:1S', 'blend', 'whip', 'chunkTop'], card: '블렌더에 마스터베이스 200ml + 물 조금 + 얼음 1스쿱 + 자바칩 3S + 청크칩 1S + 블렌딩 → 아이스컵에 붓고 생크림 토핑 + 청크칩 토핑' } },
   { id: 'cnc', cat: 'blend', name: '쿠앤크블렌치노', price: 5300,
