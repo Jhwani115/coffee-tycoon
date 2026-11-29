@@ -333,7 +333,6 @@
       Engine.closePour(c); Sound.stop('pour'); st.classList.remove('on'); $('.hw-stream').classList.remove('on');
       if (g) g.remove();
       toast(`${ING[ing].name} ${label} 부었어요`);
-      if (c.overflow) toast('넘쳤어요! 버리고 다시 만들어요');
     };
     requestAnimationFrame(step);
   }
@@ -386,7 +385,6 @@
     Sound.loop('pour', 'pour2');
     setTimeout(() => {
       Engine.pourInto(src, dst); renderCtr(src); renderCtr(dst); g.remove(); Sound.stop('pour2');
-      if (dst.overflow) toast('넘쳤어요! 버리고 다시 만들어요');
     }, 750);
   }
 
@@ -569,7 +567,6 @@
       <div class="sub"><span class="tag ${o.temp === 'ICE' ? 'ice' : 'hot'}">${o.temp}</span>${o.menu.name}</div>
       ${g.ok ? `<div class="earn">+${earned.toLocaleString()}원 <small>(음료 ${o.menu.price.toLocaleString()} + 팁 ${tip.toLocaleString()})</small></div>` : ''}
       <div class="cupline ${g.cupOk ? 'ok' : 'ng'}">${g.cupOk ? '○' : '✕'} 컵: ${g.cupGot}${g.cupOk ? '' : ` → 정답: ${g.cupWant}`}</div>
-      ${g.overflow ? '<div class="cupline ng">✕ 음료가 넘쳤어요</div>' : ''}
       <ol class="result">${rows}</ol>
       ${g.ok ? '' : `<details><summary>정답 레시피 보기</summary>${recipeHtml(o.menu, o.temp)}</details>`}
       <div class="btns">${g.ok ? '' : '<button class="btn" id="retry">같은 주문 다시</button>'}<button class="btn primary" id="nextc">다음 손님</button></div>`);

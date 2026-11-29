@@ -17,8 +17,6 @@ const Engine = (() => {
 
   function addLayer(c, color, ml) {
     if (ml <= 0) return;
-    const room = def(c).cap - (c.liquid + iceVol(c));
-    if (ml > room) { c.overflow = true; ml = Math.max(0, room); }
     const last = c.layers[c.layers.length - 1];
     if (c.mixed && last) { last.color = mixColor(last.color, color, ml / (last.ml + ml)); last.ml += ml; }
     else if (last && last.color === color) last.ml += ml;
@@ -178,8 +176,8 @@ const Engine = (() => {
       } else rows.push(a);
     }
     const cupOk = ctr.type === recipe.cup;
-    const ok = cupOk && rows.every(r => r.ok) && !ctr.overflow;
-    return { ok, cupOk, rows, overflow: ctr.overflow, cupWant: CONTAINERS[recipe.cup].name, cupGot: CONTAINERS[ctr.type].name };
+    const ok = cupOk && rows.every(r => r.ok);
+    return { ok, cupOk, rows, cupWant: CONTAINERS[recipe.cup].name, cupGot: CONTAINERS[ctr.type].name };
   }
 
   /* 색 섞기 */

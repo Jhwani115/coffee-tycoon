@@ -88,7 +88,6 @@ const Art = (() => {
     // 티백
     if (c.bag) out += `<path d="M${g.xt[1] - 8} ${g.top + 10} L${g.xt[1] + 3} ${g.top - 4} L${g.xt[1] + 4} ${g.top + 18}" fill="none" stroke="#c9b49a" stroke-width="1.5"/><rect x="${g.xt[1] - 1}" y="${g.top + 16}" width="10" height="9" rx="1.5" fill="${BAGS[c.bag].color}" stroke="${L}" stroke-width="1.5"/>`;
     // 넘침
-    if (c.overflow) out += `<path d="M${g.xt[0] - 2} ${g.top} q-6 10 -2 22 q4 -6 3 -14z M${g.xt[1] + 2} ${g.top} q6 10 2 22 q-4 -6 -3 -14z" fill="#9cc6de" opacity=".8"/>`;
     const pad = 12;
     return `<svg class="vessel" width="${g.w + pad * 2}" height="${g.h + pad}" viewBox="${-pad} ${-pad} ${g.w + pad * 2} ${g.h + pad}">${out}</svg>`;
   }
