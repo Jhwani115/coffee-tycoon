@@ -37,13 +37,15 @@ const Engine = (() => {
   }
   function closePour(c) { c.openAdd = null; }
 
-  function addCount(c, ing, n = 1) {
+  function addCount(c, ing, n = 1, unit = ING[ing].unit) {
     const info = ING[ing];
     c.openAdd = null;
-    c.log.push({ t: 'add', ing, amt: n, unit: info.unit, ctx: null });
+    c.log.push({ t: 'add', ing, amt: n, unit, ctx: null });
     addLayer(c, info.color, (info.ml || 10) * n);
     const last = c.log[c.log.length - 1]; last.ctx = ctxOf(c);
   }
+  /* 스푼으로 넣기 — 병으로 붓는 재료(밀크티베이스 ml, 딸기베이스 g)도 스푼이면 항상 S */
+  function addSpoon(c, ing, n = 1) { addCount(c, ing, n, 'S'); }
   function act(c, a) { c.openAdd = null; c.log.push({ t: 'act', a }); }
 
   function addIce(c) {
@@ -239,7 +241,7 @@ const Engine = (() => {
   }
   function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 
-  return { newCtr, pourLiquid, closePour, addCount, act, addIce, addTopping, addBag, addSoda, addLittleWater,
+  return { newCtr, pourLiquid, closePour, addCount, addSpoon, act, addIce, addTopping, addBag, addSoda, addLittleWater,
            stir, blend, steam, pourInto, tick, steepLeft, normalize, grade, match, segments, fill, iceVol, eventLabel, mixColor };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

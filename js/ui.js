@@ -371,7 +371,7 @@
       return spawn(s.slice(4));
     }
     if (!target) return toast('용기 위에 놓아야 해요');
-    if (s.startsWith('spoon:')) { const k = s.slice(6); Engine.addCount(target, k, 1); fx(t, 'spoon', ING[k].color); Sound.play('powder', 0.9, 1.2); return renderCtr(target); }
+    if (s.startsWith('spoon:')) { const k = s.slice(6); Engine.addSpoon(target, k, 1); fx(t, 'spoon', ING[k].color); Sound.play('powder', 0.9, 1.2); return renderCtr(target); }
     if (s === 'scoop') { Engine.addIce(target); fx(t, 'ice'); Sound.play('iceScoop'); setTimeout(() => Sound.play('iceGlass', 0.7), 250); return renderCtr(target); }
     if (s.startsWith('top:')) { const k = s.slice(4); Engine.addTopping(target, k); fx(t, 'top', ING[k].color); Sound.play(k === 'whip' ? 'whip' : 'powder', 0.8); return renderCtr(target); }
     if (s.startsWith('bag:')) { Engine.addBag(target, s.slice(4)); Sound.play('teabag'); return renderCtr(target); }

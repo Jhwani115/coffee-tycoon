@@ -104,6 +104,14 @@ const shots = (c, n, ing = 'shot') => { const g = E.newCtr('shotglass'); E.addCo
 // 32. 레몬스파클링: 얼음을 섞기 전에 → 오답 (섞기가 경계)
 { const cup = E.newCtr('icecup'); for (let i = 0; i < 4; i++) E.addCount(cup, 'lemonBase'); E.addIce(cup); E.addSoda(cup); E.stir(cup); check('레몬스파클링 얼음 먼저(오답)', R('lemonAde', 'ICE'), cup, false); }
 
+// ---- 스푼으로 넣는 베이스 (병으로도 붓는 재료) ----
+// 33. 딸기밀크티라떼: 밀크티베이스를 스푼으로 2번 → 2스푼 (2ml 아님)
+{ const cup = E.newCtr('icecup'); pourAmt(cup, 'strawBase', 60); E.addIce(cup); pourToFill(cup, 'milk', 0.93); E.addSpoon(cup, 'milkteaBase'); E.addSpoon(cup, 'milkteaBase'); check('딸기밀크티라떼 밀크티베이스 2스푼', R('strawMilktea', 'ICE'), cup); }
+// 34. 얼그레이밀크티 HOT: 스팀컵에 밀크티베이스 3스푼
+{ const cup = E.newCtr('hotcup'), p = E.newCtr('pitcher'); for (let i = 0; i < 3; i++) E.addSpoon(p, 'milkteaBase'); while (p.liquid < 380) E.pourLiquid(p, 'milk', 2); E.closePour(p); E.steam(p, 'steam'); E.pourInto(p, cup); check('얼그레이밀크티 HOT 3스푼', R('egMilktea', 'HOT'), cup); }
+// 35. 딸기요거트: 딸기베이스 4스푼 (4g 아님)
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); pourAmt(b, 'milk', 150); E.addLittleWater(b); E.addIce(b); for (let i = 0; i < 3; i++) E.addSpoon(b, 'yogurtPowder'); for (let i = 0; i < 4; i++) E.addSpoon(b, 'strawBase'); E.blend(b); E.pourInto(b, cup); check('딸기요거트 딸기베이스 4스푼', R('strawYogurt', 'ICE'), cup); }
+
 // 모든 메뉴 토큰이 tokenLabel로 읽히는지
 MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.forEach(s => { const l = ctx.tokenLabel(s); if (!l || l.includes('undefined')) { fail++; console.log('라벨 오류', m.name, s); } })));
 console.log('메뉴 수', MENU.length, '/ 레시피 수', MENU.reduce((a, m) => a + !!m.ICE + !!m.HOT, 0));

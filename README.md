@@ -45,3 +45,4 @@
 - `js/audio.js`, `assets/` — 소리 (출처: `assets/CREDITS.md`)
 - `docs/recipe-check.md` — 레시피 해석 확인표
 - `tests/engine.test.js` — 채점 테스트 (`node tests/engine.test.js`)
+- `tests/stations.check.js` — 작업대 도구 전수 검사 (서버를 띄운 뒤 `node tests/stations.check.js http://127.0.0.1:8765/`)
