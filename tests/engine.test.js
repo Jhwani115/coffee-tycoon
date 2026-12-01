@@ -112,7 +112,25 @@ const shots = (c, n, ing = 'shot') => { const g = E.newCtr('shotglass'); E.addCo
 // 35. 딸기요거트: 딸기베이스 4스푼 (4g 아님)
 { const cup = E.newCtr('icecup'), b = E.newCtr('blender'); pourAmt(b, 'milk', 150); E.addLittleWater(b); E.addIce(b); for (let i = 0; i < 3; i++) E.addSpoon(b, 'yogurtPowder'); for (let i = 0; i < 4; i++) E.addSpoon(b, 'strawBase'); E.blend(b); E.pourInto(b, cup); check('딸기요거트 딸기베이스 4스푼', R('strawYogurt', 'ICE'), cup); }
 
+// ---- 용기 구간 (계량컵 · 블렌더 · 스팀컵에서 만든 것을 붓는 순서) ----
+// 36. 루이보스 ICE: 계량컵에 티백 → 뜨거운 물 200선, 컵에 얼음 → 얼음컵에 붓기 (정답)
+{ const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); E.addBag(m, 'rooibos'); while (m.liquid < 200) E.pourLiquid(m, 'hotwater', 2); E.closePour(m); E.addIce(cup); E.pourInto(m, cup); check('루이보스 ICE', R('herb_rooibos', 'ICE'), cup); }
+// 37. 루이보스 ICE: 빈 컵에 티를 붓고 나서 얼음 → 오답 (얼음컵에 부어야 함)
+{ const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); E.addBag(m, 'rooibos'); while (m.liquid < 200) E.pourLiquid(m, 'hotwater', 2); E.closePour(m); E.pourInto(m, cup); E.addIce(cup); check('루이보스 ICE 얼음 나중(오답)', R('herb_rooibos', 'ICE'), cup, false); }
+// 38. 루이보스 ICE: 물을 200선까지 붓고 나서 티백 → 오답 (티백 먼저)
+{ const cup = E.newCtr('icecup'), m = E.newCtr('measureL'); while (m.liquid < 200) E.pourLiquid(m, 'hotwater', 2); E.closePour(m); E.addBag(m, 'rooibos'); E.addIce(cup); E.pourInto(m, cup); check('루이보스 ICE 티백 나중(오답)', R('herb_rooibos', 'ICE'), cup, false); }
+// 39. 카페모카 ICE: 초코+샷을 빈 컵에 붓고 얼음 → 오답
+{ const cup = E.newCtr('icecup'), m = E.newCtr('measureS'); pourAmt(m, 'chocoBase', 75); shots(m, 2); E.pourInto(m, cup); E.addIce(cup); pourToFill(cup, 'milk', 0.93); E.addTopping(cup, 'whip'); check('카페모카 ICE 얼음 나중(오답)', R('mocha', 'ICE'), cup, false); }
+// 40. 연유라떼 ICE: 블렌딩한 커피를 먼저 붓고 연유·얼음 → 오답
+{ const cup = E.newCtr('icecup'), b = E.newCtr('blender'); pourAmt(b, 'water', 100); shots(b, 2); E.blend(b); E.pourInto(b, cup); pourAmt(cup, 'condBase', 75); E.addCount(cup, 'vanilla'); E.addIce(cup); check('연유라떼 ICE 블렌딩 먼저(오답)', R('condLatte', 'ICE'), cup, false); }
+// 41. 드로우라떼 ICE: 컵(설탕 · 고봉 · 리스트레토) 안에서는 순서 무관, 계량컵(우유 · 코휩 · 섞기)은 그 뒤
+{ const cup = E.newCtr('icecupS'), m = E.newCtr('measureS'); shots(cup, 2, 'ristretto'); E.addIce(cup); E.addCount(cup, 'sugar'); E.addIce(cup);
+  E.addSpoon(m, 'cowhip'); E.addSpoon(m, 'cowhip'); pourAmt(m, 'milk', 90); E.stir(m); E.pourInto(m, cup); check('드로우라떼 ICE 구간별 순서 무관', R('drawLatte', 'ICE'), cup); }
+// 42. 얼그레이 하이피치: 얼음컵 ← (큰 계량컵 알로에·복숭아 ← 우린 얼그레이) 섞기
+{ const cup = E.newCtr('icecup'), a = E.newCtr('measureL'), t = E.newCtr('measureL'); T = 0; pourAmt(t, 'hotwater', 175); E.addBag(t, 'earlgrey'); T = 11000; E.tick(t);
+  for (let i = 0; i < 5; i++) E.addSpoon(a, 'peachBase'); for (let i = 0; i < 3; i++) E.addSpoon(a, 'aloe'); E.pourInto(t, a); E.stir(a); E.addIce(cup); E.pourInto(a, cup); check('하이피치 구간별 순서 무관', R('highPeach', 'ICE'), cup); }
+
 // 모든 메뉴 토큰이 tokenLabel로 읽히는지
-MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.forEach(s => { const l = ctx.tokenLabel(s); if (!l || l.includes('undefined')) { fail++; console.log('라벨 오류', m.name, s); } })));
+MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.filter(s => s[0] !== '|').forEach(s => { const l = ctx.tokenLabel(s); if (!l || l.includes('undefined')) { fail++; console.log('라벨 오류', m.name, s); } })));
 console.log('메뉴 수', MENU.length, '/ 레시피 수', MENU.reduce((a, m) => a + !!m.ICE + !!m.HOT, 0));
 console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);

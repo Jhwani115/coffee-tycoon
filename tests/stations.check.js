@@ -59,12 +59,12 @@ const URL = process.argv[2] || 'http://127.0.0.1:8765/';
   console.log('■ 레시피 재료 ↔ 작업대 도구');
   const need = await p.evaluate(() => {
     const out = new Set();
-    MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.forEach(tok => out.add(tok))));
+    MENU.forEach(m => ['ICE', 'HOT'].forEach(t => m[t] && m[t].steps.filter(tok => tok[0] !== '|').forEach(tok => out.add(tok))));
     return [...out];
   });
   const has = new Set(srcs), pumpSet = new Set(pumps);
   for (const tok of need) {
-    if (tok === '|') continue;
+    if (tok[0] === '|') continue;   // 용기 구간 제목
     const [k, v] = tok.split(':');
     const isTop = await p.evaluate(k => !!(ING[k] && ING[k].how === 'topping'), k);
     let ok = true, why = '';

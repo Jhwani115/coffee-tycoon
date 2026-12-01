@@ -176,11 +176,18 @@ const Engine = (() => {
   function segments(steps) {
     const out = []; let cur = null;
     steps.forEach(t => {
-      if (t === '|') { cur = null; return; }
+      if (t[0] === '|') { cur = null; return; }
       if (isFree(t)) { if (!cur) { cur = []; out.push(cur); } cur.push(t); }
       else { cur = null; out.push([t]); }
     });
     return out;
+  }
+  /* 화면 표시용: 용기 구간(제목) 별로 묶음 목록. 첫 구간 제목이 없으면 null(=주문 컵) */
+  function sections(steps) {
+    const out = []; let cur = { title: null, steps: [] };
+    steps.forEach(t => { if (t[0] === '|') { if (cur.steps.length || cur.title) out.push(cur); cur = { title: t.slice(1) || null, steps: [] }; } else cur.steps.push(t); });
+    if (cur.steps.length) out.push(cur);
+    return out.map(s => ({ title: s.title, groups: segments(s.steps) }));
   }
   /* 묶음 안 토큰들을 이벤트들과 1:1로 짝지을 수 있으면 그 순서를 돌려줌 */
   function assign(toks, evs) {
@@ -242,6 +249,6 @@ const Engine = (() => {
   function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 
   return { newCtr, pourLiquid, closePour, addCount, addSpoon, act, addIce, addTopping, addBag, addSoda, addLittleWater,
-           stir, blend, steam, pourInto, tick, steepLeft, normalize, grade, match, segments, fill, iceVol, eventLabel, mixColor };
+           stir, blend, steam, pourInto, tick, steepLeft, normalize, grade, match, segments, sections, fill, iceVol, eventLabel, mixColor };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
