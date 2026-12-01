@@ -264,3 +264,17 @@ details{margin:8px 0;font-size:14px}summary{color:#2f5aa8}
 .btn.amt{padding:9px 0;font-size:14px;box-shadow:0 2px 0 var(--line)}
 .modal.fresh .card{pointer-events:none}
 .rc-steps .anyorder{display:inline-block;font-size:10.5px;background:#e3efd2;color:#4d7a2c;border-radius:8px;padding:0 6px;vertical-align:1px}
+
+/* 챌린지 */
+.pill.gold{background:#a8741f;border-color:#6b4a14}
+.btn.gold{background:var(--gold)}
+.chal-box{background:#fbf0d2;border:2.5px dashed #d8a32b;border-radius:16px;padding:8px 10px 10px;margin-top:8px}
+.chal-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
+.chal-head b{font-weight:normal;font-size:17px}.chal-head span{font-size:12px;color:#9a7a64;text-align:right}
+.chal-box .menu-row{margin-top:4px}
+.wrong-item{border-bottom:1px dashed #e0cfb3;padding:4px 0;margin:0}
+.wrong-item summary{color:var(--ng);font-size:15px;padding:3px 0}
+.hud{overflow:hidden}
+.brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hud .pill{flex:none}
+#tabs{position:relative}

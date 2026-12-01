@@ -135,7 +135,13 @@
   function updTabs() {
     const st = $('#stations'); const p = Math.round(st.scrollLeft / st.clientWidth);
     $$('#tabs .tab').forEach((b, i) => b.classList.toggle('on', i === p));
-    const on = $('#tabs .tab.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    // 탭 줄만 움직임 (scrollIntoView 는 게임 화면 전체까지 밀어 버림)
+    const on = $('#tabs .tab.on'), bar = $('#tabs');
+    if (on) {
+      if (on.offsetLeft < bar.scrollLeft) bar.scrollLeft = on.offsetLeft - 6;
+      else if (on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = on.offsetLeft + on.offsetWidth - bar.clientWidth + 6;
+    }
+    app.scrollLeft = 0;
   }
 
   /* ---------------- 용기 그리기 ---------------- */
@@ -519,11 +525,44 @@
     MENU.forEach(m => { if (!save.cats.includes(m.cat)) return; ['ICE', 'HOT'].forEach(t => { if (m[t] && !save.soldOut[m.id + '|' + t]) out.push({ m, t }); }); });
     return out;
   }
+  /* ---------------- 챌린지: 65잔을 겹치지 않게 한 번씩 ---------------- */
+  let mode = 'practice';
+  function allKeys() { const out = []; MENU.forEach(m => ['ICE', 'HOT'].forEach(t => { if (m[t]) out.push(m.id + '|' + t); })); return out; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function startChallenge() { save.challenge = { queue: shuffle(allKeys()), idx: 0, results: {} }; persist(); }
+  const fromKey = k => { const [id, t] = k.split('|'); return { m: MENU.find(x => x.id === id), t }; };
+  function updChallengePill() {
+    const p = $('#chalPill'); const ch = save.challenge;
+    p.style.display = mode === 'challenge' && ch ? '' : 'none';
+    if (ch) $('#chal').textContent = `${Math.min(ch.idx + 1, ch.queue.length)}/${ch.queue.length}`;
+  }
+  function showChallengeEnd() {
+    const ch = save.challenge, keys = ch.queue, okN = keys.filter(k => ch.results[k]).length, wrong = keys.filter(k => !ch.results[k]);
+    save.challengeBest = Math.max(save.challengeBest || 0, okN);
+    save.challenge = null; persist(); updChallengePill();
+    order = null; $('#custWrap').innerHTML = ''; $('#bubble').innerHTML = '챌린지 완료! 수고했어요 🎉';
+    modal(`<h2 class="okc">챌린지 완료!</h2>
+      <div class="earn">${okN} / ${keys.length}잔 정답 <small>(최고 ${save.challengeBest}잔)</small></div>
+      ${wrong.length ? `<div class="sub">틀린 메뉴 ${wrong.length}개 — 눌러서 레시피 보기</div>
+        ${wrong.map(k => { const { m, t } = fromKey(k); return `<details class="wrong-item"><summary><span class="tag ${t === 'ICE' ? 'ice' : 'hot'}">${t}</span>${m.name}</summary>${recipeHtml(m, t)}</details>`; }).join('')}`
+        : '<p class="muted">모든 메뉴를 한 번에 맞혔어요! 완벽해요 ☕</p>'}
+      <div class="btns"><button class="btn" id="toPractice">연습 모드로</button><button class="btn primary" id="again">다시 도전</button></div>`);
+    $('#toPractice').onclick = () => { closeModal(); mode = 'practice'; updChallengePill(); nextCustomer(); };
+    $('#again').onclick = () => { closeModal(); startChallenge(); mode = 'challenge'; nextCustomer(); };
+  }
+
   function nextCustomer() {
     clearAll();
-    const pool = orderPool();
-    if (!pool.length) { order = null; $('#bubble').innerHTML = '주문할 수 있는 메뉴가 없어요.<small>☰ 메뉴에서 카테고리나 품절을 바꿔 주세요</small>'; $('#custWrap').innerHTML = ''; return; }
-    let o; do { o = pick(pool); } while (pool.length > 1 && o.m.id + o.t === lastOrderKey);
+    let o;
+    if (mode === 'challenge') {
+      const ch = save.challenge;
+      if (!ch || ch.idx >= ch.queue.length) return showChallengeEnd();
+      o = fromKey(ch.queue[ch.idx]); updChallengePill();
+    } else {
+      const pool = orderPool();
+      if (!pool.length) { order = null; $('#bubble').innerHTML = '주문할 수 있는 메뉴가 없어요.<small>☰ 메뉴에서 카테고리나 품절을 바꿔 주세요</small>'; $('#custWrap').innerHTML = ''; return; }
+      do { o = pick(pool); } while (pool.length > 1 && o.m.id + o.t === lastOrderKey);
+    }
     lastOrderKey = o.m.id + o.t;
     order = { menu: o.m, temp: o.t, recipe: o.m[o.t] };
     customer = { skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), style: Math.floor(Math.random() * 3) };
@@ -551,12 +590,13 @@
       drawCustomer(g.rows.filter(r => !r.ok).length <= 1 && g.cupOk ? 'meh' : 'sad'); Sound.play('bell', 0.5, 0.8);
       $('#bubble').innerHTML = '음… 제가 주문한 거랑 조금 다른 것 같아요';
     }
+    if (mode === 'challenge' && save.challenge) { const ch = save.challenge; ch.results[ch.queue[ch.idx]] = g.ok; ch.idx++; }
     persist(); updHud();
     setTimeout(() => showResult(g, earned, tip), 650);
   }
 
   function showResult(g, earned, tip) {
-    const o = order;
+    const o = order, ch = save.challenge, chal = mode === 'challenge' && ch;
     const rows = g.rows.map((r, i) => {
       if (r.ok) return `<li class="ok"><b>○</b>${r.got}</li>`;
       if (r.kind === 'missing') return `<li class="ng"><b>✕</b><span class="miss">빠짐</span> ${r.want}</li>`;
@@ -569,9 +609,10 @@
       <div class="cupline ${g.cupOk ? 'ok' : 'ng'}">${g.cupOk ? '○' : '✕'} 컵: ${g.cupGot}${g.cupOk ? '' : ` → 정답: ${g.cupWant}`}</div>
       <ol class="result">${rows}</ol>
       ${g.ok ? '' : `<details><summary>정답 레시피 보기</summary>${recipeHtml(o.menu, o.temp)}</details>`}
-      <div class="btns">${g.ok ? '' : '<button class="btn" id="retry">같은 주문 다시</button>'}<button class="btn primary" id="nextc">다음 손님</button></div>`);
+      ${chal ? `<div class="sub">챌린지 ${ch.idx} / ${ch.queue.length}잔 완료 · 정답 ${Object.values(ch.results).filter(Boolean).length}잔</div>` : ''}
+      <div class="btns">${g.ok || chal ? '' : '<button class="btn" id="retry">같은 주문 다시</button>'}<button class="btn primary" id="nextc">${chal ? (ch.idx >= ch.queue.length ? '결과 보기' : '다음 메뉴') : '다음 손님'}</button></div>`);
     $('#nextc').onclick = () => { closeModal(); nextCustomer(); };
-    if (!g.ok) $('#retry').onclick = () => { closeModal(); clearAll(); drawCustomer('normal'); $('#bubble').innerHTML = `<span class="tag ${o.temp === 'ICE' ? 'ice' : 'hot'}">${o.temp}</span>${o.menu.name} 다시 부탁해요!`; };
+    if (!g.ok && !chal) $('#retry').onclick = () => { closeModal(); clearAll(); drawCustomer('normal'); $('#bubble').innerHTML = `<span class="tag ${o.temp === 'ICE' ? 'ice' : 'hot'}">${o.temp}</span>${o.menu.name} 다시 부탁해요!`; };
   }
 
   function recipeHtml(m, t) {
@@ -600,7 +641,7 @@
   }
   function closeModal() { $('#modal').classList.remove('open'); }
   // 창을 연 그 탭이 바로 바깥을 눌러 닫히지 않도록 잠깐 무시
-  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#nextc') && performance.now() - modalAt > 500) closeModal(); });
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#nextc') && !$('#again') && performance.now() - modalAt > 500) closeModal(); });
   let toastT;
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
 
@@ -626,7 +667,13 @@
       <div class="menu-card">
         <div class="logo">10000LAB COFFEE<small>바리스타 연습 카페</small></div>
         <div class="stats"><div><b>${save.money.toLocaleString()}원</b><span>모은 돈</span></div><div><b>${save.made}</b><span>만든 음료</span></div><div><b>${acc}%</b><span>정답률</span></div><div><b>${save.best}</b><span>최고 연속</span></div></div>
-        <button class="btn primary big" id="go">${first ? '연습 시작' : '계속하기'}</button>
+        <button class="btn primary big" id="go">${first || mode !== 'practice' ? '연습 모드' : '연습 계속하기'}</button>
+        <div class="chal-box">
+          <div class="chal-head"><b>🏆 챌린지</b><span>모든 메뉴 ${allKeys().length}잔을 한 번씩${save.challengeBest ? ` · 최고 ${save.challengeBest}잔` : ''}</span></div>
+          ${save.challenge
+            ? `<div class="menu-row"><button class="btn gold" id="chalGo">이어하기 (${save.challenge.idx}/${save.challenge.queue.length})</button><button class="btn" id="chalNew">새로 시작</button></div>`
+            : `<button class="btn gold big" id="chalNew">챌린지 시작</button>`}
+        </div>
         <h3>연습할 카테고리</h3>
         <div class="chips">${CATEGORIES.map(c => `<button class="chip ${save.cats.includes(c.id) ? 'on' : ''}" data-cat="${c.id}" style="--cc:${c.color}">${c.name}</button>`).join('')}</div>
         <div class="chip-tools"><button class="link" id="allc">모두 선택</button><button class="link" id="nonec">모두 해제</button></div>
@@ -644,14 +691,21 @@
     $('#optSfx').onchange = e => { save.sfx = e.target.checked; Sound.setSfx(save.sfx); persist(); };
     $('#optBgm').onchange = e => { save.bgm = e.target.checked; Sound.setBgm(save.bgm); persist(); };
     $('#sold').onclick = openSoldOut; $('#book').onclick = () => openBook();
+    const begin = () => { Sound.init(); Sound.setSfx(save.sfx); Sound.setBgm(save.bgm); $('#menu').classList.remove('open'); started = true; };
     $('#go').onclick = () => {
       if (!save.cats.length) return toast('카테고리를 하나 이상 골라요');
-      Sound.init(); Sound.setSfx(save.sfx); Sound.setBgm(save.bgm);
-      $('#menu').classList.remove('open');
+      begin();
       const key = order ? order.menu.id + '|' + order.temp : '';
-      if (first || !order || !save.cats.includes(order.menu.cat) || save.soldOut[key]) nextCustomer();
-      started = true;
+      const wasChal = mode !== 'practice'; mode = 'practice'; updChallengePill();
+      if (first || wasChal || !order || !save.cats.includes(order.menu.cat) || save.soldOut[key]) nextCustomer();
     };
+    const goChal = () => { begin(); const same = mode === 'challenge' && order; mode = 'challenge'; updChallengePill(); if (!same) nextCustomer(); };
+    if ($('#chalGo')) $('#chalGo').onclick = goChal;
+    $('#chalNew').onclick = () => {
+      if (save.challenge && !confirmNew) { confirmNew = true; $('#chalNew').textContent = '정말 새로? 한 번 더 누르기'; return; }
+      confirmNew = false; startChallenge(); mode = 'practice'; goChal();
+    };
+    let confirmNew = false;
   }
   let started = false;
   function openSoldOut() {
